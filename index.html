@@ -15,25 +15,25 @@
 		</script>
 		
 		<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no" />
-		  <link rel="icon" type="image/x-icon" href="guitarra.png">
+		  <link rel="icon" type="image/x-icon" href="logo-apk.png">
 
-		<link rel="stylesheet" type="text/css" href="css/pacman.css" />
-		<link rel="stylesheet" type="text/css" href="css/pacman-home.css" />
+		<link rel="stylesheet" type="text/css" href="pacman.css" />
+		<link rel="stylesheet" type="text/css" href="pacman-home.css" />
 	
-		<script type="text/javascript" src="js/jquery.js"></script>
+		<script type="text/javascript" src="jquery.js"></script>
 		<!--<script type="text/javascript" src="js/jquery-mobile.js"></script>-->
-		<script type="text/javascript" src="js/jquery-buzz.js"></script>
+		<script type="text/javascript" src="jquery-buzz.js"></script>
 		
-		<script type="text/javascript" src="js/game.js"></script>
-		<script type="text/javascript" src="js/tools.js"></script>
-		<script type="text/javascript" src="js/board.js"></script>
-		<script type="text/javascript" src="js/paths.js"></script>
-		<script type="text/javascript" src="js/bubbles.js"></script>
-		<script type="text/javascript" src="js/fruits.js"></script>
-		<script type="text/javascript" src="js/pacman.js"></script>
-		<script type="text/javascript" src="js/ghosts.js"></script>
-		<script type="text/javascript" src="js/home.js"></script>
-		<script type="text/javascript" src="js/sound.js"></script>
+		<script type="text/javascript" src="game.js"></script>
+		<script type="text/javascript" src="tools.js"></script>
+		<script type="text/javascript" src="board.js"></script>
+		<script type="text/javascript" src="paths.js"></script>
+		<script type="text/javascript" src="bubbles.js"></script>
+		<script type="text/javascript" src="fruits.js"></script>
+		<script type="text/javascript" src="pacman.js"></script>
+		<script type="text/javascript" src="ghosts.js"></script>
+		<script type="text/javascript" src="home.js"></script>
+		<script type="text/javascript" src="sound.js"></script>
 		
 		<script type="text/javascript">		
 			
@@ -49,6 +49,50 @@
 			}
 			
 			$(document).ready(function() { 
+				// Escala el juego completo para ajustarlo a la pantalla sin cambiar su lógica interna.
+				function fitGameToScreen() {
+					// El diseño original mide 570 px de ancho total (incluido el padding).
+					// Centramos el contenedor después de escalarlo para evitar que quede pegado a una esquina en Android WebView.
+					var scale = Math.min((window.innerWidth - 12) / 570, (window.innerHeight - 16) / 710, 1);
+					if (!isFinite(scale) || scale <= 0) scale = 1;
+					var left = Math.max(0, (window.innerWidth - (570 * scale)) / 2);
+					// Lo bajamos un poco respecto del centro exacto para que quede visualmente más equilibrado.
+					var top = Math.max(10, (window.innerHeight - (710 * scale)) / 2 + 14);
+					document.documentElement.style.setProperty('--game-scale', scale);
+					['panel', 'home'].forEach(function(id) {
+						var el = document.getElementById(id);
+						if (el) {
+							el.style.left = left + 'px';
+							el.style.top = top + 'px';
+							el.style.right = 'auto';
+							el.style.transformOrigin = 'top left';
+						}
+					});
+					document.body.style.minHeight = Math.ceil(710 * scale + 16) + 'px';
+				}
+				fitGameToScreen();
+				window.addEventListener('resize', fitGameToScreen);
+				window.addEventListener('orientationchange', function() { setTimeout(fitGameToScreen, 150); });
+
+				// Gesto táctil: deslizar sobre el laberinto cambia la dirección de Pac-Man.
+				var swipeStartX = 0, swipeStartY = 0, swipeStarted = false;
+				var boardElement = document.getElementById('board');
+				boardElement.addEventListener('pointerdown', function(e) {
+					if (e.pointerType === 'mouse' && e.button !== 0) return;
+					swipeStartX = e.clientX; swipeStartY = e.clientY; swipeStarted = true;
+				}, {passive: true});
+				boardElement.addEventListener('pointerup', function(e) {
+					if (!swipeStarted) return;
+					swipeStarted = false;
+					var dx = e.clientX - swipeStartX, dy = e.clientY - swipeStartY;
+					if (Math.max(Math.abs(dx), Math.abs(dy)) < 22) return;
+					e.preventDefault();
+					var keyCode = Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 39 : 37) : (dy > 0 ? 40 : 38);
+					simulateKeydown(keyCode);
+					setTimeout(function() { simulateKeyup(keyCode); }, 0);
+				}, {passive: false});
+				boardElement.addEventListener('pointercancel', function() { swipeStarted = false; });
+
 				//$.mobile.loading().hide();
 				loadAllSound();
 				
@@ -197,26 +241,26 @@
 		</div>
 	
 		<div id="home">
-			<h1>Paccc-KI</h1>
+			<h1>Pac-Ki</h1>
 			<h3>ぼっち・ざ・ろっく！<br><em>2026</em></h3>
 			<canvas id="canvas-home-title-pacman"></canvas>
 			<div id="presentation">
 				<div id="presentation-titles">
 登場人物 &nbsp;/&nbsp; ニックネーム</div>
-				<canvas id="canvas-presentation-blinky"></canvas><div id="presentation-character-blinky">- Renata</div><div id="presentation-name-blinky">"喜多kita"</div>
-				<canvas id="canvas-presentation-pinky"></canvas><div id="presentation-character-pinky">- Power</div><div id="presentation-name-pinky">"ひとりbocchi"</div>
-				<canvas id="canvas-presentation-inky"></canvas><div id="presentation-character-inky">- Wyonox</div><div id="presentation-name-inky">"リョウryo"</div>
-				<canvas id="canvas-presentation-clyde"></canvas><div id="presentation-character-clyde">- Alony</div><div id="presentation-name-clyde">"虹夏nijika"</div>
+				<canvas id="canvas-presentation-blinky"></canvas><div id="presentation-character-blinky">- Renis</div><div id="presentation-name-blinky">"喜多kita"</div>
+				<canvas id="canvas-presentation-pinky"></canvas><div id="presentation-character-pinky">- Power</div><div id="presentation-name-pinky">"ひとりBocchi"</div>
+				<canvas id="canvas-presentation-inky"></canvas><div id="presentation-character-inky">- Wyonox</div><div id="presentation-name-inky">"リョウRyo"</div>
+				<canvas id="canvas-presentation-clyde"></canvas><div id="presentation-character-clyde">- Alony</div><div id="presentation-name-clyde">"虹夏 nijika"</div>
 			</div>
 			<canvas id="trailer"></canvas>
 			<div class="help-button">- 出席 -</div>
-			<a class="sound" href="javascript:void(0);" data-sound="on"><img src="img/sound-on.png" alt="" border="0"></a>
+			<a class="sound" href="javascript:void(0);" data-sound="on"><img src="sound-on.png" alt="" border="0"></a>
 			
 			<a class="putchu" target="_top" href="#"><img src="pacmangame.png" height="100px" width = "100%" alt="Our Channel">.................................................</a>
 		</div>
 	
 		<div id="panel">
-			<h1>pac-Ki</h1>
+			<h1>pac-ki</h1>
 			<canvas id="canvas-panel-title-pacman"></canvas>
 			<div id="score"><h2>1UP</h2><span>00</span></div>
 			<div id="highscore"><h2>最高得点
@@ -248,7 +292,7 @@
 			<canvas id="canvas-level-fruits"></canvas>
 			<div id="message"></div>
 			<div class="help-button">- 出席 -</div>
-			<a class="sound" href="javascript:void(0);" data-sound="on"><img src="img/sound-on.png" alt="" border="0"></a>
+			<a class="sound" href="javascript:void(0);" data-sound="on"><img src="sound-on.png" alt="" border="0"></a>
 		</div>
 	
 	</body>
